@@ -342,16 +342,27 @@ h2 {
 }
 .section p { color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .about-layout, .skills-layout, .contact-layout { display: grid; gap: 1.85rem; }
+.story-profile {
+  display: flex;
+  align-items: center;
+  gap: clamp(.75rem, 1.6vw, 1.5rem);
+  margin-top: clamp(1.4rem, 3vw, 2.5rem);
+}
+.portrait { width: clamp(5.5rem, 12vw, 9.5rem); min-width: 0; height: auto; border-radius: 50%; }
 .signature {
   display: inline-flex;
-  gap: .65rem;
-  margin-top: 1.4rem;
+  flex-shrink: 0;
   align-items: center;
+  gap: .55rem;
+  padding: .35rem .9rem .35rem .35rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: var(--surface);
   font-weight: 700;
   letter-spacing: -.025em;
 }
 .signature span { color: var(--accent); }
-.avatar { width: 2.55rem; height: 2.55rem; border-radius: 50%; filter: grayscale(1); }
+.avatar { width: 2rem; height: 2rem; border-radius: 50%; filter: grayscale(1); }
 .story { font-size: clamp(1.03rem, 1.32vw, 1.15rem); letter-spacing: -.01em; line-height: 1.85; }
 .story p + p { margin-top: 1em; }
 .story p:first-child {
