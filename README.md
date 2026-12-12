@@ -1,10 +1,10 @@
 # KDJ-1-1
 
-### 비뉴턴 유체로 나를 소개하는 반응형 포트폴리오
+### 비뉴턴 유체로 나를 소개하는 반응형 HTML
 
 HTML, CSS, JavaScript로 자기소개 페이지를 만들고, GitHub에서 공개 저장소 목록을 불러오는 실습입니다.
 
-[포트폴리오 바로 보기](https://gonyak004.github.io/KDJ-1-1/) · [GitHub 저장소](https://github.com/Gonyak004/KDJ-1-1)
+[HTML 바로 보기](https://gonyak004.github.io/KDJ-1-1/) · [GitHub 저장소](https://github.com/Gonyak004/KDJ-1-1)
 
 목차
 
@@ -93,7 +93,7 @@ HTML, CSS, JavaScript로 자기소개 페이지를 만들고, GitHub에서 공�
 
 ```text
 KDJ-1-1/
-├── index.html              # 첫 화면과 포트폴리오 본문
+├── index.html              # 첫 화면과 본문
 ├── css/
 │   └── style.css           # 화면 배치, 색상, 다크 모드
 ├── js/
@@ -197,6 +197,4 @@ Windows의 Microsoft Edge에서 실행했습니다. 모바일은 브라우저에
 
 #### 참고 자료
 
-- 자기소개와 프로젝트 배치 · [Brittany Chiang](https://brittanychiang.com/), [Emil Kowalski](https://emilkowal.ski/)
-- 첫 화면과 움직임 · [참고 포트폴리오](https://altmshfkgudtjr.github.io/), [Webflow 디자인 사례](https://webflow.com/blog/web-design-trends-2026)
 - 배포 방법 · [GitHub Pages 공식 문서](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
