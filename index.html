@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="변화에는 유연하게, 압박에는 단단하게. Gonyak004의 웹 개발 포트폴리오.">
+  <meta name="color-scheme" content="light dark">
+  <title>Gonyak004 — 비뉴턴 유체 같은 개발자</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 38'%3E%3Cellipse cx='18' cy='21' rx='15' ry='8' transform='rotate(-35 18 21)' stroke='%23e2441e' stroke-width='6' fill='none'/%3E%3Ccircle cx='32' cy='5' r='3' fill='%23e2441e'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Manrope:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500&amp;display=swap&amp;text=유연하게%20흐르고," rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/main.js" defer></script>
+  <script src="js/fluid.js" defer></script>
+</head>
+<body>
+  <dialog class="intro" aria-label="Gonyak004 포트폴리오 입장" aria-describedby="entry-help">
+    <p class="wordmark" aria-hidden="true">
+      <svg class="brand-mark" viewBox="0 0 40 38"><use href="#brand-shape"/></svg>
+      Gonyak<span class="brand-number">004</span>
+    </p>
+    <div class="phases" aria-hidden="true">
+      <span>Fluid</span><span>Solid</span>
+    </div>
+    <p id="entry-help">고리를 길게 누르거나 스페이스 키를 길게 누르면 고체로 변하며 입장합니다.</p>
+  </dialog>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="site-header">
+    <nav class="wrap navigation" aria-label="주 메뉴">
+      <a class="wordmark" href="#home">
+        <svg class="brand-mark" viewBox="0 0 40 38" aria-hidden="true">
+          <g id="brand-shape">
+            <path fill-rule="evenodd" d="M2 25C3 14 19 4 28 7C38 11 34 23 25 30C14 39 1 36 2 25ZM10 26C14 31 30 17 26 14C22 10 6 22 10 26Z"/>
+            <circle class="brand-dot" cx="35" cy="5" r="3.5"/>
+          </g>
+        </svg>
+        Gonyak<span class="brand-number">004</span>
+      </a>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#home" aria-current="location">처음</a></li>
+        <li><a href="#about">소개</a></li>
+        <li><a href="#skills">기술</a></li>
+        <li><a href="#projects">프로젝트</a></li>
+        <li><a href="#contact">연락</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a class="github-link" href="https://github.com/Gonyak004">GitHub <span aria-hidden="true">↗</span></a>
+        <button class="icon-button theme-toggle" type="button" aria-label="다크 모드" aria-pressed="false"><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 14a9 9 0 0 1-10.9-10.9A9 9 0 1 0 20.8 14Z"/></svg><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button>
+        <button class="icon-button menu-toggle" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="nav-links"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="wrap hero-layout">
+        <div class="hero-copy">
+          <p class="greeting">안녕하세요, 웹 개발자 <strong>Gonyak004</strong>입니다.</p>
+          <h1 id="hero-title">
+            <span>유연하게 흐르고,</span>
+            <span>단단하게 버티다.</span>
+          </h1>
+          <p class="hero-description">저를 닮은 비뉴턴 유체를 코드로 그렸습니다.<br>짧게 누르면 일렁이고, 오래 누르면 단단해집니다.</p>
+          <div class="hero-actions">
+            <a class="button primary" href="#projects">프로젝트 보기 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+            <a class="text-link" href="#about">제 이야기 <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <figure class="specimen">
+          <button class="fluid-control" type="button" aria-label="비뉴턴 유체에 압력 가하기" aria-describedby="fluid-hint fluid-state">
+            <canvas id="fluid" aria-hidden="true"></canvas>
+            <span class="pressure-panel">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9a5 5 0 1 1 9-3M9 14V7a1.7 1.7 0 0 1 3.4 0v5-2a1.6 1.6 0 0 1 3.2 0v2a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3.2 0c0 4-1 7-3 9h-9l-6-8c-1-2 1-3 2.5-2Z"/></svg>
+              <span id="fluid-hint">길게 눌러보세요</span>
+              <progress max="100" value="0" aria-hidden="true"></progress>
+              <span id="fluid-state" aria-live="polite">유체</span>
+            </span>
+          </button>
+          <button class="motion-toggle icon-button" type="button" aria-label="자동 회전 일시 정지">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M9 6v12M15 6v12"/><path class="play" d="m8 5 11 7-11 7Z"/></svg>
+          </button>
+        </figure>
+      </div>
+    </section>
+
+    <section class="wrap section about-layout reveal" id="about" aria-labelledby="about-title">
+      <div>
+        <h2 id="about-title">왜 하필<br>비뉴턴 유체일까요?</h2>
+        <a class="signature" href="https://github.com/Gonyak004">
+          <img class="avatar" src="images/profile.png" width="48" height="48" loading="lazy" alt="Gonyak004의 모노그램">
+          Gonyak004 <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="story">
+        <p>저는 낯선 환경에선 유연한 편이고, 어려운 상황에선 오히려 끈기가 생깁니다.</p>
+        <p>평소에는 부드럽게 흐르다가 강한 충격을 받으면 단단해지는 비뉴턴 유체에 저를 빗댄 이유입니다.</p>
+        <p>새로운 사람들과 함께할 때는 먼저 상대의 이야기를 듣습니다. 의견이 다를수록 그 이유를 알아보려 합니다. 그러다 보면 제가 당연하게 여겼던 방식을 바꾸기도 합니다.</p>
+        <p>일이 뜻대로 풀리지 않을 때는 왜 그 일을 시작했는지 돌아봅니다. 그 이유가 여전히 중요하다면 방법을 몇 번이고 바꿔서라도 계속해 봅니다. 제게 적응이란 무엇을 바꾸고 무엇을 지킬지 스스로 판단하는 일입니다.</p>
+      </div>
+    </section>
+
+    <section class="section pane" id="skills" aria-labelledby="skills-title">
+      <div class="wrap skills-layout reveal">
+        <div>
+          <h2 id="skills-title">이 페이지를 만든 기술</h2>
+          <canvas id="mesh-study" width="1080" height="336" role="img" aria-label="유체에서 고체까지 세 단계로 변하는 고리의 3D 표면 구조"></canvas>
+        </div>
+        <ul class="skill-list">
+          <li><h3>HTML</h3><p>고리를 버튼으로 만들어 키보드로도 누를 수 있게 했습니다.</p></li>
+          <li><h3>CSS</h3><p>화면이 좁아지면 글 아래로 고리가 내려갑니다. 768px과 1024px에서 배치와 여백을 조절했습니다.</p></li>
+          <li><h3>JavaScript</h3><p>고리를 약 1.3초간 누르면 물결이 멎습니다. 누른 시간에 따라 달라지는 표면을 Canvas에 그렸습니다.</p></li>
+          <li><h3>Git · GitHub</h3><p>아래 목록은 GitHub API로 가져옵니다. 언어를 바꿀 때는 이미 받아 둔 저장소를 걸러 냅니다.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section reveal" id="projects" aria-labelledby="projects-title">
+      <div class="section-heading">
+        <h2 id="projects-title">만들며 배운 것들</h2>
+        <a class="text-link" href="https://github.com/Gonyak004?tab=repositories">GitHub 저장소 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="project-toolbar">
+        <div id="project-filters" class="filters" role="group" aria-label="프로그래밍 언어 필터" hidden></div>
+        <p id="project-status" class="project-status" role="status"></p>
+      </div>
+      <button id="retry-projects" type="button" class="button secondary" hidden>다시 시도 <span aria-hidden="true">↻</span></button>
+      <div id="project-grid" class="project-grid" aria-busy="false"></div>
+      <noscript><p>저장소 목록을 불러오려면 JavaScript를 켜 주세요.</p></noscript>
+    </section>
+
+    <section class="section pane" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-layout reveal">
+        <div>
+          <h2 id="contact-title">연락하기</h2>
+          <p>직접 눌러 본 느낌이나 프로젝트에 대한 질문을 GitHub에서 들려주세요.</p>
+          <a class="text-link" href="https://github.com/Gonyak004/KDJ-1-1/issues">GitHub 이슈로 의견 남기기 <span aria-hidden="true">↗</span></a>
+        </div>
+        <form class="contact-form" aria-describedby="form-note" novalidate>
+          <p class="form-note" id="form-note">입력 형식을 확인하는 데모입니다. 작성한 내용은 전송되지 않습니다.</p>
+          <div class="form-row">
+            <div class="field"><label for="name">이름</label><input id="name" name="name" autocomplete="name" placeholder="홍길동" aria-describedby="name-error" required><p class="field-error" id="name-error" hidden></p></div>
+            <div class="field"><label for="email">이메일</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com" aria-describedby="email-error" required><p class="field-error" id="email-error" hidden></p></div>
+          </div>
+          <div class="field"><label for="message">메시지</label><textarea id="message" name="message" rows="5" placeholder="어떤 이야기를 나누고 싶으신가요?" aria-describedby="message-error" required></textarea><p class="field-error" id="message-error" hidden></p></div>
+          <button class="button primary" type="submit">입력 내용 확인</button>
+          <p class="form-success" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner"><p>© <span id="year">2026</span> Gonyak004</p><a class="text-link" href="https://github.com/Gonyak004">GitHub <span aria-hidden="true">↗</span></a></div>
+  </footer>
+  <button class="icon-button scroll-top" type="button" aria-label="맨 위로 이동" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6"/></svg></button>
+</body>
+</html>
