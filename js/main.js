@@ -36,37 +36,33 @@ function typeHeroTitle() {
     line.textContent = '';
   });
 
-  let lineIndex = 0;
-  let characterIndex = 0;
-  const typeNext = () => {
-    if (motionPreference.matches || document.hidden) {
-      lines.forEach((line, index) => {
-        line.textContent = sentences[index];
-        line.classList.remove('typing');
-      });
-      return;
-    }
+  function finishTyping() {
+    lines.forEach((line, index) => {
+      line.textContent = sentences[index];
+      line.classList.remove('typing');
+    });
+  }
 
-    const line = lines[lineIndex];
-    const sentence = sentences[lineIndex];
-    if (characterIndex === 0) {
-      lines[lineIndex - 1]?.classList.remove('typing');
+  function typeCharacter(index, position = 0) {
+    if (motionPreference.matches || document.hidden) return finishTyping();
+    const line = lines[index];
+    if (position === 0) {
+      lines[index - 1]?.classList.remove('typing');
       line.classList.add('typing');
     }
-    const character = sentence[characterIndex];
+    const sentence = sentences[index];
+    const character = sentence[position];
     line.textContent += character;
-    characterIndex++;
-    if (characterIndex < sentence.length) {
-      setTimeout(typeNext, character === ' ' ? 55 : 90);
-    } else if (lineIndex < lines.length - 1) {
-      lineIndex++;
-      characterIndex = 0;
-      setTimeout(typeNext, 260);
+    if (position + 1 < sentence.length) {
+      setTimeout(typeCharacter, character === ' ' ? 55 : 90, index, position + 1);
+    } else if (index + 1 < lines.length) {
+      setTimeout(typeCharacter, 260, index + 1);
     } else {
       setTimeout(() => line.classList.remove('typing'), 250);
     }
-  };
-  typeNext();
+  }
+
+  typeCharacter(0);
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -100,15 +96,13 @@ themeButton.addEventListener('click', () => {
   }
 });
 
-const closeMenu = () => {
-  nav.classList.remove('active');
-  menuButton.setAttribute('aria-expanded', 'false');
+const setMenuOpen = (open) => {
+  nav.classList.toggle('active', open);
+  menuButton.setAttribute('aria-expanded', String(open));
 };
 
-menuButton.addEventListener('click', () => {
-  const isOpen = nav.classList.toggle('active');
-  menuButton.setAttribute('aria-expanded', String(isOpen));
-});
+const closeMenu = () => setMenuOpen(false);
+menuButton.addEventListener('click', () => setMenuOpen(!nav.classList.contains('active')));
 
 navLinks.forEach((link) => link.addEventListener('click', () => {
   closeMenu();
@@ -182,6 +176,7 @@ const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => entities[character]);
 
 const projectCard = ({ name, description, full_name, language, stargazers_count, updated_at }) => {
+  const summary = description?.trim();
   const url = 'https://github.com/' + full_name.split('/').map(encodeURIComponent).join('/');
   const metadata = [
     language,
@@ -191,14 +186,14 @@ const projectCard = ({ name, description, full_name, language, stargazers_count,
   return `
     <article class="card project-card">
       <h3><a href="${escapeHtml(url)}">${escapeHtml(name)} <span aria-hidden="true">↗</span></a></h3>
-      ${description?.trim() ? `<p>${escapeHtml(description.trim())}</p>` : ''}
+      ${summary ? `<p>${escapeHtml(summary)}</p>` : ''}
       ${metadata.length ? `<p class="repo-meta">${escapeHtml(metadata.join(' · '))}</p>` : ''}
     </article>
   `;
 };
 
 const renderProjects = () => {
-  const { status, repositories, language, rateLimited } = projectState;
+  const { status, rateLimited } = projectState;
   projectGrid.setAttribute('aria-busy', String(status === 'loading'));
   retryButton.hidden = status !== 'error';
   projectFilters.hidden = status !== 'success';
@@ -214,6 +209,11 @@ const renderProjects = () => {
     return;
   }
 
+  renderRepositoryList();
+};
+
+const renderRepositoryList = () => {
+  const { repositories, language } = projectState;
   const visibleRepos = language ? repositories.filter((repo) => repo.language === language) : repositories;
   projectStatus.textContent = `${language || '전체'} 프로젝트 ${visibleRepos.length}개 · 최근 업데이트순`;
   projectGrid.innerHTML = visibleRepos.map(projectCard).join('');
@@ -235,6 +235,11 @@ const buildProjectFilters = (repositories) => {
   projectFilters.replaceChildren(...buttons);
 };
 
+const isOptionalText = (value) => value == null || typeof value === 'string';
+const isRepository = (repo) =>
+  typeof repo?.name === 'string' && typeof repo.full_name === 'string' &&
+  isOptionalText(repo.description) && isOptionalText(repo.language) && isOptionalText(repo.updated_at);
+
 const loadProjects = async () => {
   projectState.status = 'loading';
   projectState.rateLimited = false;
@@ -249,7 +254,9 @@ const loadProjects = async () => {
     }
 
     const repositories = await response.json();
-    if (!Array.isArray(repositories)) throw new Error('Invalid GitHub response');
+    if (!Array.isArray(repositories) || !repositories.every(isRepository)) {
+      throw new Error('Invalid GitHub response');
+    }
     projectState.repositories = repositories;
     projectState.status = repositories.length ? 'success' : 'empty';
     buildProjectFilters(repositories);

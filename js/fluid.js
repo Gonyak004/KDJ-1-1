@@ -11,6 +11,8 @@
   const intro = document.querySelector('.intro');
   const figure = control.closest('.specimen');
   const home = figure.parentElement;
+  const entryHints = { idle: '길게 눌러 입장하기', holding: '계속 누르세요' };
+  const homeHints = { idle: '길게 눌러보세요', holding: '놓으면 풀려요' };
   const holdTime = 1320;
   let entering = false;
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -82,11 +84,12 @@
   const rings = gl ? 216 : 144;
   const sides = gl ? 96 : 72;
   const count = rings * sides;
-  const indices = new Uint16Array(count * 6);
+  const indicesPerQuad = 6;
+  const indices = new Uint16Array(count * indicesPerQuad);
   for (let i = 0; i < count; i++) {
     const next = (i + 1) % sides ? i + 1 : i + 1 - sides;
     const across = (i + sides) % count;
-    indices.set([i, across, next, next, across, (next + sides) % count], i * 6);
+    indices.set([i, across, next, next, across, (next + sides) % count], i * indicesPerQuad);
   }
   const x = new Float32Array(count);
   const y = new Float32Array(count);
@@ -198,10 +201,12 @@
   }
 
   function calculateNormal(i) {
-    const right = (i + sides) % count;
+    // The first triangle already contains both forward neighbors, including seams.
+    const offset = i * indicesPerQuad;
+    const right = indices[offset + 1];
     const left = (i + count - sides) % count;
     const up = i % sides === 0 ? i + sides - 1 : i - 1;
-    const down = (i + 1) % sides === 0 ? i - sides + 1 : i + 1;
+    const down = indices[offset + 2];
     const ax = x[right] - x[left];
     const ay = y[right] - y[left];
     const az = z[right] - z[left];
@@ -452,7 +457,7 @@
     intro.close();
     home.append(figure);
     window.scrollTo({ top: 0, behavior: 'instant' });
-    hint.textContent = '길게 눌러보세요';
+    showHint(false);
     if (!reduced) {
       const last = canvas.getBoundingClientRect();
       const x = first.left - last.left;
@@ -471,26 +476,40 @@
     schedule();
   }
 
+  const impactDuration = 120;
+  const impactStrength = () => intro.open ? .22 : .56;
+
+  function holdComplete(now) {
+    return intro.open && input !== null && now - pressedAt >= holdTime;
+  }
+
   function updatePressure(now) {
     const elapsed = max(0, now - pressedAt);
     // Let even a very short tap finish its initial compression before relaxing.
     if (input !== null || now < releasedAt) {
-      const impact = (intro.open ? .22 : .56) * smooth(clamp(elapsed / 120));
-      const buildup = smooth(clamp((elapsed - 120) / (holdTime - 120)));
+      const impact = impactStrength() * smooth(clamp(elapsed / impactDuration));
+      const buildup = smooth(clamp((elapsed - impactDuration) / (holdTime - impactDuration)));
       hardness = mix(max(initialStrength, impact), 1, buildup);
     } else {
       const recovery = clamp((now - releasedAt) / (580 + 620 * releasedStrength));
       hardness = releasedStrength * (1 - smooth(recovery));
     }
+    renderPressure(elapsed, input !== null);
+  }
+
+  function renderPressure(elapsed, holding) {
     // Entry needs one continuous hold, even if the surface is still recovering.
-    const holding = input !== null;
-    const percent = intro.open ? (holding ? floor(100 * clamp(elapsed / holdTime)) : 0)
-      : Math.round(100 * hardness);
+    let percent = Math.round(100 * hardness);
+    if (intro.open) percent = holding ? floor(100 * clamp(elapsed / holdTime)) : 0;
     if (meter.value !== percent) meter.value = percent;
     const state = percent === 100 ? '고체' : hardness > .01 ? '반고체' : '유체';
     if (label.textContent !== state) label.textContent = state;
-    const instruction = intro.open ? (holding ? '계속 누르세요' : '길게 눌러 입장하기')
-      : (holding ? '놓으면 풀려요' : '길게 눌러보세요');
+    showHint(holding);
+  }
+
+  function showHint(holding) {
+    const messages = intro.open ? entryHints : homeHints;
+    const instruction = holding ? messages.holding : messages.idle;
     if (hint.textContent !== instruction) hint.textContent = instruction;
   }
 
@@ -508,17 +527,26 @@
     }
     previous = now;
     if (reduced !== reduceMotion.matches) syncMotion();
-    if (intro.open && input !== null && now - pressedAt >= holdTime) {
+    if (holdComplete(now)) {
       enterHome();
       return;
     }
     updatePressure(now);
+    drawFrame(now, elapsed);
+    if (needsNextFrame(now)) schedule();
+  }
+
+  function drawFrame(now, elapsed) {
     if (!paused) time += min(elapsed, 60) * (intro.open ? .00145 : .001) * (1 - hardness ** 2);
     const age = max(0, (now - pressedAt) / 1000);
     const kick = reduced ? 0 : sin(age * 17) * Math.exp(-age * 5);
     draw(time, hardness, kick);
-    const changing = input !== null ? intro.open || hardness < 1 : hardness > 0 || now < releasedAt;
-    if (changing || (!paused && hardness < 1)) schedule();
+  }
+
+  function needsNextFrame(now) {
+    if (!paused && hardness < 1) return true;
+    if (input !== null) return intro.open || hardness < 1;
+    return hardness > 0 || now < releasedAt;
   }
 
   function press(key, angle = 0) {
@@ -534,14 +562,14 @@
   function release(key, completed = false) {
     if (input === null || input !== key) return;
     const now = performance.now();
-    if (intro.open && completed && now - pressedAt >= holdTime) {
+    if (completed && holdComplete(now)) {
       enterHome();
       return;
     }
     intro.classList.remove('holding');
     updatePressure(now);
-    releasedStrength = max(intro.open ? .22 : .56, hardness);
-    releasedAt = max(now, pressedAt + 120);
+    releasedStrength = max(impactStrength(), hardness);
+    releasedAt = max(now, pressedAt + impactDuration);
     input = null;
     schedule();
   }
@@ -573,10 +601,11 @@
       if (!intro.open) release('click');
     }
   });
-  control.addEventListener('blur', () => release(input));
-  window.addEventListener('blur', () => release(input));
+  const cancelPress = () => release(input);
+  control.addEventListener('blur', cancelPress);
+  window.addEventListener('blur', cancelPress);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) release(input);
+    if (document.hidden) cancelPress();
     else schedule();
   });
 
@@ -596,11 +625,11 @@
   reduceMotion.addEventListener('change', syncMotion);
   const sectionLink = location.hash !== '#home' && document.getElementById(location.hash.slice(1));
   if (!sectionLink && intro.showModal) {
-    hint.textContent = '길게 눌러 입장하기';
+    hint.textContent = entryHints.idle;
     intro.append(figure);
     intro.addEventListener('cancel', (event) => {
       event.preventDefault();
-      release(input);
+      cancelPress();
     });
     intro.showModal();
   }
